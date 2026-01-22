@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS weather_data (
     city VARCHAR(100),
     temperature FLOAT,
     humidity INT,
+    condition TEXT,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )
 """)
@@ -61,17 +62,18 @@ for message in consumer:
         city = data["location"]["name"]
         temperature = data["current"]["temp_c"]
         humidity = data["current"]["humidity"]
+        condition = data["current"]["condition"]["text"]
 
         cur.execute(
             """
-            INSERT INTO weather_data (city, temperature, humidity)
-            VALUES (%s, %s, %s)
+            INSERT INTO weather_data (city, temperature, humidity, condition)
+            VALUES (%s, %s, %s, %s)
             """,
-            (city, temperature, humidity)
+            (city, temperature, humidity, condition)
         )
         conn.commit()
 
-        print(f"🌦️ Inserted: {city} | {temperature}°C | {humidity}%")
+        print(f"🌦️ Inserted: {city} | {temperature}°C | {humidity}% | {condition}")
 
     except Exception as e:
         print("⚠️ Failed to process message:", e)
